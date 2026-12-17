@@ -72,9 +72,10 @@ jobs:
         with:
           name: e2e-report
           path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
+            test-results/**/error-context.md
+            test-results/**/test-failed-*.png
+            test-results/**/*-retry1/trace.zip
+          retention-days: 3
 
   visual:
     name: Скриншоты
@@ -98,9 +99,10 @@ jobs:
         with:
           name: visual-diff
           path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
+            test-results/**/*-actual.png
+            test-results/**/error-context.md
+            !test-results/**/*-retry*/**
+          retention-days: 1
 
   performance:
     name: SEO и скорость продового образа
@@ -133,9 +135,17 @@ jobs:
       - name: Убрать контейнер производительности
         if: always()
         run: docker rm -f nadt-performance >/dev/null 2>&1 || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: performance-report
-          path: test-results/
-          retention-days: 14
+      - name: Результаты Lighthouse в сводке запуска
+        if: always() && hashFiles('test-results/lighthouse/summary.json') != ''
+        run: |
+          node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+          import { readFileSync } from 'node:fs'
+          const { rows } = JSON.parse(readFileSync('test-results/lighthouse/summary.json', 'utf8'))
+          console.info('### Lighthouse')
+          console.info('Устройство | Путь | Скорость | Доступность | SEO | LCP, мс | CLS | TBT, мс')
+          console.info('--- | --- | ---: | ---: | ---: | ---: | ---: | ---:')
+          for (const { device, route, scores, lcpMs, cls, tbtMs } of rows) {
+            const ms = value => value == null ? 'н/д' : Math.round(value)
+            console.info([device, route, scores.performance, scores.accessibility, scores.seo, ms(lcpMs), cls, ms(tbtMs)].join(' | '))
+          }
+          JS
