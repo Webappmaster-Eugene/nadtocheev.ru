@@ -14,6 +14,30 @@ const isRu = lang === "ru";
 const otherSlug = serviceSlugs.find(s => s !== slug)!;
 const other = getServicePage(otherSlug, lang);
 const tr = t(lang);
+const interview = slug === "mock-interview";
+const exercise = isRu
+  ? interview
+    ? {
+        task: "Клиент повторил запрос после тайм-аута. Как избежать второго заказа?",
+        answer: "Сначала уточните, успел ли сервер сохранить заказ. Покажите, как клиент повторит запрос с тем же ключом и как сервер вернёт исходный результат. Проверьте два одновременных запроса и повтор с другой суммой.",
+        next: "Если сложнее выбрать вакансии и объяснить свой опыт, начните с консультации.",
+      }
+    : {
+        task: "Как заменить строку «Делал личный кабинет» в резюме?",
+        answer: "Выберите одну функцию и назовите личный вклад. Например, «Реализовал повторную отправку формы после обрыва связи. Добавил тест, который проверяет, что в CRM появляется одна заявка». Подставьте только то, что делали сами.",
+        next: "Если приглашения уже есть, а трудности возникают на техническом этапе, попробуйте интервью.",
+      }
+  : interview
+    ? {
+        task: "The client retried a timed-out request. How do you prevent a duplicate order?",
+        answer: "First ask whether the server saved the order. Explain how the client reuses a key and the server returns the original result. Test two concurrent requests and a retry with a different amount.",
+        next: "If choosing roles and explaining your experience is harder, start with a consultation.",
+      }
+    : {
+        task: "How would you rewrite ‘Worked on a customer portal’ on a CV?",
+        answer: "Pick one feature and explain your contribution. For example, ‘Implemented form retries after connection loss. Added a test to verify that the CRM received a single lead.’ Use only work you actually did.",
+        next: "If you already get interviews but struggle in the technical round, try a mock interview.",
+      };
 ---
 <Layout lang={lang} title={page.title} description={page.description} serviceSlug={slug} faqItems={page.faq}>
   <Header lang={lang} homeLinks switchLangUrl={servicePath(slug, isRu ? "en" : "ru")} />
@@ -31,13 +55,22 @@ const tr = t(lang);
       <section id="audience"><h2 class="mb-3 text-xl font-bold text-text sm:text-2xl">{isRu ? "Кому подойдёт" : "Who this is for"}</h2><p>{page.audience}</p></section>
       <section id="includes"><h2 class="mb-3 text-xl font-bold text-text sm:text-2xl">{isRu ? "Что входит в встречу" : "What is included"}</h2><ul class="list-disc space-y-2 pl-6">{page.service.includes.map(item => <li>{item}</li>)}</ul></section>
       <section id="preparation"><h2 class="mb-3 text-xl font-bold text-text sm:text-2xl">{isRu ? "Как подготовиться" : "How to prepare"}</h2><p>{page.preparation}</p></section>
+      <section id="practice" class="rounded-xl border border-current/20 p-5">
+        <h2 class="mb-3 text-xl font-bold text-text sm:text-2xl">{isRu ? "Попробуйте до встречи" : "Try this before the session"}</h2>
+        <p>{exercise.task}</p>
+        <details class="mt-3">
+          <summary class="cursor-pointer py-2 font-semibold text-accent-light">{isRu ? "Посмотреть пример разбора" : "See a sample walkthrough"}</summary>
+          <p class="mt-2">{exercise.answer}</p>
+        </details>
+        <p class="mt-4">{exercise.next} <a class="text-accent-light underline" href={other.path}>{other.service.name}</a></p>
+      </section>
       <section id="result"><h2 class="mb-3 text-xl font-bold text-text sm:text-2xl">{isRu ? "Результат встречи" : "What you take away"}</h2><p>{page.result}</p></section>
       <section id="format"><h2 class="mb-3 text-xl font-bold text-text sm:text-2xl">{isRu ? "Формат и оплата" : "Format and payment"}</h2><p>{isRu ? "Встреча проходит онлайн, удобное время согласуем в Telegram. Оплата по факту проведения. Для постоянных клиентов и студентов — индивидуальные условия. Менторство доступно русскоязычным разработчикам по всему миру; встречу на английском можно обсудить отдельно (уровень B2)." : "Sessions take place online, with the time agreed on Telegram. Payment is after the session; returning clients and students can discuss flexible terms. Mentoring is available to Russian-speaking developers worldwide. English-language sessions can be discussed separately (B2 level)."}</p></section>
       <section id="mentor"><h2 class="mb-3 text-xl font-bold text-text sm:text-2xl">{isRu ? "Кто проводит встречу" : "Your mentor"}</h2><p>{isRu ? "Евгений Надточеев — fullstack-разработчик и ментор, эксперт и лектор в Школе 21 (Сбер). Работал в финтехе, аналитике недвижимости и IT-консалтинге, был тимлидом небольшой команды и проводит технические интервью при найме. Провёл 30+ платных и 50+ бесплатных консультаций." : "Evgeny Nadtocheev is a fullstack developer and mentor, and an expert and lecturer at School 21 (Sber). He has worked in fintech, real estate analytics and IT consulting, led a small team and conducts technical interviews for hiring. He has delivered 30+ paid and 50+ free consultations."} <a class="text-accent-light underline" href={`${home}#experience`}>{isRu ? "Посмотреть опыт работы" : "View professional experience"}</a></p></section>
     </div>
   </article>
   <FAQ lang={lang} items={page.faq} />
-  <div class="mx-auto max-w-3xl px-4 pb-16 sm:px-6"><a class="text-accent-light underline" href={other.path}>{other.heading}</a><p class="mt-4"><a class="text-accent-light underline" href={`${home}#services`}>{isRu ? "Все услуги и условия" : "All services and terms"}</a></p></div>
+  <div class="mx-auto max-w-3xl px-4 pb-16 sm:px-6"><p class="mt-4"><a class="text-accent-light underline" href={`${home}#services`}>{isRu ? "Все услуги и условия" : "All services and terms"}</a></p></div>
   </main>
   <Footer lang={lang} />
 </Layout>

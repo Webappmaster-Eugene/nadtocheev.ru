@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { bookingEngine } from "../../src/lib/booking-entry.ts";
 import { metricsConfig } from "../../src/lib/metrics-config.ts";
 import { getServicePage, serviceSlugs, servicePath } from "../../src/data/service-pages.ts";
 import { getServices } from "../../src/data/services.ts";
+
+it("передаёт только поисковик прямого входа без платных кампаний и параметров запроса", () => {
+  expect(bookingEngine("https://www.google.com/search?q=private", "")).toBe("google");
+  expect(bookingEngine("https://ya.ru/", "")).toBe("yandex");
+  expect(bookingEngine("https://yandex.ru/", "?yclid=1")).toBe("");
+  expect(bookingEngine("https://google.com/", "?utm_source=ad")).toBe("");
+  expect(bookingEngine("https://google.com.bad.test/", "")).toBe("");
+  expect(bookingEngine("", "")).toBe("");
+});
 
 describe("public metrics configuration", () => {
   it("no account IDs means no third-party collection", () => {

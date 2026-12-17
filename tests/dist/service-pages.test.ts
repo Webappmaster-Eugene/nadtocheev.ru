@@ -23,6 +23,14 @@ for (const lang of ["ru", "en"] as const) for (const slug of serviceSlugs) {
       expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(site + page.path);
       for (const otherLang of ["ru", "en"] as const) expect(doc.querySelector(`link[hreflang="${otherLang}"]`)?.getAttribute("href")).toBe(site + servicePath(slug, otherLang));
     });
+    it("shows a useful example without scripts and links to the other service in the same language", () => {
+      const exercise = doc.querySelector("#practice");
+      const sample = exercise?.querySelector("details p")?.textContent ?? "";
+      expect(sample.length).toBeGreaterThan(80);
+      expect(sample).toContain(slug === "career-consultation" ? "CRM" : (lang === "ru" ? "заказ" : "order"));
+      const other = slug === "career-consultation" ? "mock-interview" : "career-consultation";
+      expect(exercise?.querySelector("a")?.getAttribute("href")).toBe(servicePath(other, lang));
+    });
     it("Service schema matches the actual price, visible content and breadcrumb", () => {
       const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent)["@graph"];
       const service = graph.find((entry: any) => entry["@type"] === "Service");

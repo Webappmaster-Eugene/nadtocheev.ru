@@ -193,6 +193,10 @@ const jsonLd = structuredData({ lang, title, description, path: canonicalURL.pat
     <a href="#main-content" class="skip-link">{tr.a11y.skipToContent}</a>
     <div id="scroll-progress" aria-hidden="true"></div>
     <slot />
+    <script>
+      import { tagBookings } from "../lib/booking-entry";
+      tagBookings();
+    </script>
 
     <!-- Scroll-triggered reveal animations -->
     <script is:inline>
